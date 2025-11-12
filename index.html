@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Dashboard STPM 1 &amp; U1</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Papan Pemuka Analisis Prestasi STPM</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-bg: #f4f7fc;
+            --secondary-bg: #ffffff;
+            --sidebar-bg: #2c3e50; /* Slate Gray */
+            --header-bg: #ffffff;
+            --text-color: #34495e; /* Wet Asphalt */
+            --text-light: #ecf0f1; /* Clouds */
+            --accent-color: #3498db; /* Peter River Blue */
+            --accent-secondary: #2980b9;
+            --border-color: #e0e0e0;
+            --shadow: 0 4px 12px rgba(0,0,0,0.08);
+            --font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        body {
+            font-family: var(--font-family);
+            margin: 0;
+            background-color: var(--primary-bg);
+            color: var(--text-color);
+            display: flex;
+            transition: margin-left 0.3s;
+        }
+        #sidebar {
+            width: 250px;
+            background-color: var(--sidebar-bg);
+            color: var(--text-light);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            z-index: 1000;
+            transition: transform 0.3s;
+        }
+        #sidebar h1 {
+            font-size: 1.4rem;
+            text-align: center;
+            margin: 15px 0 30px 0;
+            color: var(--text-light);
+            font-weight: 600;
+        }
+        #sidebar nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-light);
+            text-decoration: none;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        #sidebar nav a.active, #sidebar nav a:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        #main-content {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            padding: 25px;
+            box-sizing: border-box;
+            transition: margin-left 0.3s;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .header h2 {
+            margin: 0;
+            font-size: 2rem;
+            font-weight: 600;
+        }
+        .kpi-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+        .card {
+            background-color: var(--secondary-bg);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+        }
+        .kpi-card h3 {
+            margin: 0 0 10px 0;
+            font-size: 1rem;
+            color: #555;
+            font-weight: 600;
+        }
+        .kpi-card p {
+            margin: 0;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+        .filter-container, .table-controls {
+            background-color: var(--secondary-bg);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+            border: 1px solid var(--border-color);
+        }
+        .filter-container label {
+            font-weight: 600;
+        }
+        select, input[type="text"], button {
+            padding: 10px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            background-color: #fff;
+            font-family: var(--font-family);
+        }
+        button {
+            background-color: var(--accent-color);
+            color: white;
+            cursor: pointer;
+            border: none;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: var(--accent-secondary);
+        }
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        thead th {
+            background-color: #f8f9fa;
+            position: sticky;
+            top: 0;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        tbody tr:hover {
+            background-color: #e9ecef;
+        }
+        .module { display: none; }
+        .module.active { display: block; }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        .menu-toggle {
+            display: none;
+            font-size: 2rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        @media (max-width: 992px) {
+            .menu-toggle { display: block; }
+            #sidebar { transform: translateX(-250px); }
+            body.sidebar-open #sidebar { transform: translateX(0); }
+            #main-content { margin-left: 0; width: 100%; }
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body class="sidebar-open">
+
+<aside id="sidebar">
+    <h1>Papan Pemuka STPM</h1>
+    <nav>
+        <a href="#" class="nav-link active" data-module="pandangan-utama">Pandangan Utama</a>
+        <a href="#" class="nav-link" data-module="analisis-kelas">Analisis Kelas</a>
+        <a href="#" class="nav-link" data-module="pangkalan-data">Pangkalan Data Pelajar</a>
+    </nav>
+</aside>
+
+<main id="main-content">
+    
+    <div class="header">
+        <button class="menu-toggle" id="menuToggle">☰</button>
+        <h2 id="module-title"> Prestasi STPM Kertas 1</h2>
+    </div>
+
+    <!-- Modul 1: Pandangan Utama -->
+    <div id="pandangan-utama" class="module active">
+        <div class="kpi-container">
+            <div class="card kpi-card">
+                <h3>GPMP Terkini (2024)</h3>
+                <p>2.53</p>
+            </div>
+            <div class="card kpi-card">
+                <h3>GPMP Tertinggi (2023)</h3>
+                <p>3.17</p>
+            </div>
+            <div class="card kpi-card">
+                <h3>Purata GPMP (4 Tahun)</h3>
+                <p>2.90</p>
+            </div>
+            <div class="card kpi-card">
+                <h3>Pelajar Cemerlang (A/A-)</h3>
+                <p id="kpi-cemerlang">0</p>
+            </div>
+        </div>
+        <div class="card chart-container">
+            <canvas id="trendChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Modul 2: Analisis Kelas -->
+    <div id="analisis-kelas" class="module">
+        <div class="filter-container">
+            <label for="yearFilter">Pilih Tahun:</label>
+            <select id="yearFilter">
+                <option value="2024" selected>2024</option>
+                <option value="2023">2023</option>
+                <option value="2022">2022</option>
+                <option value="2021">2021</option>
+            </select>
+        </div>
+        <div class="grid-2">
+             <div class="card chart-container">
+                <canvas id="classGpmpChart"></canvas>
+            </div>
+            <div class="card chart-container">
+                <canvas id="gradeDistChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modul 3: Pangkalan Data Pelajar -->
+    <div id="pangkalan-data" class="module">
+        <div class="card">
+            <div class="table-controls">
+                <input type="text" id="searchInput" placeholder="Cari nama pelajar..." style="flex-grow: 1;">
+                <button id="exportBtn">Eksport ke CSV</button>
+            </div>
+             <div class="table-container">
+                <table id="studentTable">
+                    <thead>
+                        <tr>
+                            <th data-sort="year">Tahun</th>
+                            <th data-sort="name">Nama Pelajar</th>
+                            <th data-sort="class">Kelas</th>
+                            <th data-sort="teacher">Guru</th>
+                            <th data-sort="bestGrade">Gred</th>
+                            <th data-sort="ngmp">NGMP</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+// PANGKALAN DATA INDUK
+const studentData = [
+    { year: 2021, name: "ADILLA FAQILAH BINTI ZAABAR", class: "Tolkien", teacher: "Jamaliah", bestGrade: "B", ngmp: 3.00 },
+    { year: 2021, name: "CARLOS CAPELLO ANAK CAMBEE", class: "Tolkien", teacher: "Jamaliah", bestGrade: "C", ngmp: 2.00 },
+    { year: 2021, name: "DIANA ELOT ANAK DAVID", class: "Tolkien", teacher: "Jamaliah", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2021, name: "EDMILSON ANAK DALI", class: "Tolkien", teacher: "Jamaliah", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2021, name: "ERICSSON KULLING ANAK NONIE", class: "Tolkien", teacher: "Jamaliah", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2021, name: "ESSYABEL EKLISIA SIMBUT ANAK RABAN", class: "Tolkien", teacher: "Jamaliah", bestGrade: "C+", ngmp: 2.33 },
+    { year: 2021, name: "HASTTY HASLINI ANAK MANDIE", class: "Tolkien", teacher: "Jamaliah", bestGrade: "B", ngmp: 3.00 },
+    { year: 2021, name: "JENNY ANAK MINGGAT", class: "Tolkien", teacher: "Jamaliah", bestGrade: "D+", ngmp: 1.33 },
+    { year: 2021, name: "JULIA EVARINA ANAK JUUP", class: "Tolkien", teacher: "Jamaliah", bestGrade: "C", ngmp: 2.00 },
+    { year: 2021, name: "MACCOLINNA ERIKA LANTAN ANAK MACCOLLIN", class: "Tolkien", teacher: "Jamaliah", bestGrade: "C+", ngmp: 2.33 },
+    { year: 2021, name: "MCKELLEN UJANG WILLIAM", class: "Tolkien", teacher: "Jamaliah", bestGrade: "C+", ngmp: 2.33 },
+    { year: 2021, name: "MOHAMAD ADIZUL AIMAN BIN ANUAR", class: "Tolkien", teacher: "Jamaliah", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2021, name: "MOHAMAD AKIF FAUZAN BIN MOHAMAD ZUHA", class: "Tolkien", teacher: "Jamaliah", bestGrade: "B", ngmp: 3.00 },
+    { year: 2021, name: "MOHAMAD RAZZIQ AKMAL BIN AZANI", class: "Tolkien", teacher: "Jamaliah", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2021, name: "MOHAMMAD AMEER HAIQAL BIN ROSLI", class: "Tolkien", teacher: "Jamaliah", bestGrade: "C+", ngmp: 2.33 },
+    { year: 2021, name: "NOOR LEDIA RAMLEE BINTI ABDULLAH", class: "Tolkien", teacher: "Jamaliah", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2021, name: "NOR DAYANA ATHIRAH BINTI JEFREY", class: "Tolkien", teacher: "Jamaliah", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2021, name: "NUR FADZLIN MAZANIE BINTI MATNOR", class: "Tolkien", teacher: "Jamaliah", bestGrade: "A", ngmp: 4.00 },
+    { year: 2021, name: "PRISCILA GENDA ANAK MICHAEL", class: "Tolkien", teacher: "Jamaliah", bestGrade: "C", ngmp: 2.00 },
+    { year: 2021, name: "ROMEO KALANG JOSEPH", class: "Tolkien", teacher: "Jamaliah", bestGrade: "C-", ngmp: 1.67 },
+    { year: 2021, name: "SITI NUR ADRIANA BINTI MOHD NORAZMAN", class: "Tolkien", teacher: "Jamaliah", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2021, name: "VIORYENN ANAK KALANG", class: "Tolkien", teacher: "Jamaliah", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2021, name: "VIVIENNE RACHEL NYUAK", class: "Tolkien", teacher: "Jamaliah", bestGrade: "C+", ngmp: 2.33 },
+    { year: 2021, name: "ALEXSON TUAH ANAK DEMENNY NGUMBANG", class: "Rowling", teacher: "Khazmirin", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2021, name: "BENEILLIE BANGI ANAK DICKSON", class: "Rowling", teacher: "Khazmirin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2021, name: "BRITNEY ANAK PATRICK @ SAMPAR", class: "Rowling", teacher: "Khazmirin", bestGrade: "C+", ngmp: 2.33 },
+    { year: 2021, name: "DENNY ANAK SAMY", class: "Rowling", teacher: "Khazmirin", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2021, name: "DICKSON ANAK ANTAU", class: "Rowling", teacher: "Khazmirin", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2021, name: "EMELIA NATASSHA BINTI RAZALI", class: "Rowling", teacher: "Khazmirin", bestGrade: "B", ngmp: 3.00 },
+    { year: 2021, name: "FELISCIA THERESE ANAK GINGDAN", class: "Rowling", teacher: "Khazmirin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2021, name: "GLENN RAZMY ANAK WILLIE", class: "Rowling", teacher: "Khazmirin", bestGrade: "D+", ngmp: 1.33 },
+    { year: 2021, name: "HELLEN PETER SIGAU", class: "Rowling", teacher: "Khazmirin", bestGrade: "B", ngmp: 3.00 },
+    { year: 2021, name: "IMMANUEL ANAK BOBY", class: "Rowling", teacher: "Khazmirin", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2021, name: "JIMEZEHIED ASHLEY ANAK JIMBAI", class: "Rowling", teacher: "Khazmirin", bestGrade: "D+", ngmp: 1.33 },
+    { year: 2021, name: "MARIA FREDA ANAK ROREN MINGGU", class: "Rowling", teacher: "Khazmirin", bestGrade: "D+", ngmp: 1.33 },
+    { year: 2021, name: "MARYLYN IMAS ANAK ACHOI", class: "Rowling", teacher: "Khazmirin", bestGrade: "C+", ngmp: 2.33 },
+    { year: 2021, name: "MCMATTEUS LEO ANAK MAMAT", class: "Rowling", teacher: "Khazmirin", bestGrade: "D+", ngmp: 1.33 },
+    { year: 2021, name: "MOHAMAD KHAIRULNIZAM BIN SANI", class: "Rowling", teacher: "Khazmirin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2021, name: "NADA NASUHA BINTI JEFRI", class: "Rowling", teacher: "Khazmirin", bestGrade: "D+", ngmp: 1.33 },
+    { year: 2021, name: "NATAHASA ANAK TINCHU", class: "Rowling", teacher: "Khazmirin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2021, name: "NOR ATIRAH BINTI PA'EE", class: "Rowling", teacher: "Khazmirin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2021, name: "NUR ADILA BINTI REDUAN", class: "Rowling", teacher: "Khazmirin", bestGrade: "C+", ngmp: 2.33 },
+    { year: 2021, name: "PATRICK FEEHILY MARAI ANAK RANTAI", class: "Rowling", teacher: "Khazmirin", bestGrade: "C+", ngmp: 2.33 },
+    { year: 2021, name: "SITI QURATUL HAZIQAH BINTI DAUD", class: "Rowling", teacher: "Khazmirin", bestGrade: "B", ngmp: 3.00 },
+    { year: 2021, name: "SITI SYAHIEYRA BINTI ABDUL RAHMAN", class: "Rowling", teacher: "Khazmirin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2021, name: "SLYVIA SANGGAN ANAK SERIT", class: "Rowling", teacher: "Khazmirin", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2021, name: "VALLENFIELD CALIFORNIA ANAK LAU", class: "Rowling", teacher: "Khazmirin", bestGrade: "A", ngmp: 4.00 },
+    { year: 2021, name: "VIVIANE NELLY ANAK NORMAN", class: "Rowling", teacher: "Khazmirin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2021, name: "WINNE LEDY ANAK SARAMA", class: "Rowling", teacher: "Khazmirin", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2021, name: "AGUSTIN YUS ANAK NICHOLAS", class: "Harland", teacher: "Nasarudin", bestGrade: "A", ngmp: 4.00 },
+    { year: 2021, name: "AMIRAH BALQIS BINTI SUPARDY", class: "Harland", teacher: "Nasarudin", bestGrade: "A", ngmp: 4.00 },
+    { year: 2021, name: "ANASTASEA NOURY ABDULLAH", class: "Harland", teacher: "Nasarudin", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2021, name: "ANDERSON KANANG ANAK PAWRINE", class: "Harland", teacher: "Nasarudin", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2021, name: "CYNTHIA ANAK DISTANDLY", class: "Harland", teacher: "Nasarudin", bestGrade: "A", ngmp: 4.00 },
+    { year: 2021, name: "FIONA SHIMA ANAK MANCHA", class: "Harland", teacher: "Nasarudin", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2021, name: "JORDAN WONG CHUN HAW", class: "Harland", teacher: "Nasarudin", bestGrade: "A", ngmp: 4.00 },
+    { year: 2021, name: "KRISTINA RIA ANAK JOHNNES", class: "Harland", teacher: "Nasarudin", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2021, name: "MICKSION ANAK SENGALANG", class: "Harland", teacher: "Nasarudin", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2021, name: "MOHAMMAD HASIF AKMAL BIN HAMDI", class: "Harland", teacher: "Nasarudin", bestGrade: "A", ngmp: 4.00 },
+    { year: 2021, name: "NISTELRAY ALLARDYCE GIOVANE ANAK WESLEY", class: "Harland", teacher: "Nasarudin", bestGrade: "C", ngmp: 2.00 },
+    { year: 2021, name: "NUR AIDAADIBA BINTI BAGOL", class: "Harland", teacher: "Nasarudin", bestGrade: "A", ngmp: 4.00 },
+    { year: 2021, name: "NUR ERFIZAWATI BINTI MOHAMMAD", class: "Harland", teacher: "Nasarudin", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2021, name: "RAAZHIDAH SHAH BINTI NADAR", class: "Harland", teacher: "Nasarudin", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2021, name: "RONA ANAK SENDAR", class: "Harland", teacher: "Nasarudin", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2021, name: "SHARON LYN ANAK SPENCER", class: "Harland", teacher: "Nasarudin", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2021, name: "SUSANNE BENIN ANAK USI", class: "Harland", teacher: "Nasarudin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2021, name: "TASHA NURAINA BINTI ABDULLAH", class: "Harland", teacher: "Nasarudin", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2022, name: "AHMAD RUZAIMIE BIN KASANI", class: "Tolkien", teacher: "Nasarudin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2022, name: "BONNY ANAK GALAN", class: "Tolkien", teacher: "Nasarudin", bestGrade: "B", ngmp: 3.00 },
+    { year: 2022, name: "EMILLEY LIZNEY ANAK JAMBA", class: "Tolkien", teacher: "Nasarudin", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2022, name: "FRANCIS LAWRENCE", class: "Tolkien", teacher: "Nasarudin", bestGrade: "B", ngmp: 3.00 },
+    { year: 2022, name: "KRISTINI BETTY ANAK JUAN", class: "Tolkien", teacher: "Nasarudin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2022, name: "MANUELLA ANAK LUSOM", class: "Tolkien", teacher: "Nasarudin", bestGrade: "B", ngmp: 3.00 },
+    { year: 2022, name: "MASLINDA", class: "Tolkien", teacher: "Nasarudin", bestGrade: "C-", ngmp: 1.67 },
+    { year: 2022, name: "MUHD IRFAN SYAKIRIN BIN ZAINAL", class: "Tolkien", teacher: "Nasarudin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2022, name: "NICOLA SURAI ANAK LAWRENCE", class: "Tolkien", teacher: "Nasarudin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2022, name: "NUR ASYKEEN BINTI ABDULLAH", class: "Tolkien", teacher: "Nasarudin", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2022, name: "NUR AZURA", class: "Tolkien", teacher: "Nasarudin", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2022, name: "NUREEN NAJWA BINTI RUMAINOR", class: "Tolkien", teacher: "Nasarudin", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2022, name: "VICTORIA ANAK JEFFERY", class: "Tolkien", teacher: "Nasarudin", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2022, name: "WINNIE NAJA ANAK RICKY", class: "Tolkien", teacher: "Nasarudin", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2022, name: "ALEXSON ANAK UNDI", class: "Rowling", teacher: "Jamaliah", bestGrade: "B", ngmp: 3.00 },
+    { year: 2022, name: "AMELIA BINTI ANUP", class: "Rowling", teacher: "Jamaliah", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2022, name: "BONIKA JENNY ANAK ANSAM", class: "Rowling", teacher: "Jamaliah", bestGrade: "B", ngmp: 3.00 },
+    { year: 2022, name: "ELISA NATAI ANAK ENTERONG", class: "Rowling", teacher: "Jamaliah", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2022, name: "LAILA ANAK JUNA", class: "Rowling", teacher: "Jamaliah", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2022, name: "MASITAH SHYAFIKAH BINTI MOHD SHAHRUL", class: "Rowling", teacher: "Jamaliah", bestGrade: "C", ngmp: 2.00 },
+    { year: 2022, name: "NORAZRINA BINTI IBRAHIM", class: "Rowling", teacher: "Jamaliah", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2022, name: "NUR ANIESHAHIRA BINTI HADI", class: "Rowling", teacher: "Jamaliah", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2022, name: "NUR ATIQAH BINTI SAUDI", class: "Rowling", teacher: "Jamaliah", bestGrade: "C+", ngmp: 2.33 },
+    { year: 2022, name: "NURAIDA BINTI ABDULLAH", class: "Rowling", teacher: "Jamaliah", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2022, name: "NURQURRATU' AINIAYUNI BINTI ELIN", class: "Rowling", teacher: "Jamaliah", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2022, name: "NURZULFIQAR BIN ABDULLAH", class: "Rowling", teacher: "Jamaliah", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2022, name: "SYLVESTER SERIT ANAK BANTING", class: "Rowling", teacher: "Jamaliah", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2022, name: "TRACEY JULAN HENRY", class: "Rowling", teacher: "Jamaliah", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2022, name: "AHMAD HAIZAM BIN IBRAHIM", class: "Harland", teacher: "Khazmirin", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2022, name: "ALEXSON ANAK GIMAN", class: "Harland", teacher: "Khazmirin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2022, name: "ALIVIA JANTA JEROBOAM", class: "Harland", teacher: "Khazmirin", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2022, name: "ANGELI ANJU ANAK SUDIN", class: "Harland", teacher: "Khazmirin", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2022, name: "ANGELINA JULI ANAK JUBANG", class: "Harland", teacher: "Khazmirin", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2022, name: "DEOBORAH SHARRON ANAK MUSIN", class: "Harland", teacher: "Khazmirin", bestGrade: "A", ngmp: 4.00 },
+    { year: 2022, name: "DLORENCESSA BINTI ARES", class: "Harland", teacher: "Khazmirin", bestGrade: "A", ngmp: 4.00 },
+    { year: 2022, name: "ELLYCIA ANAK PATRICK", class: "Harland", teacher: "Khazmirin", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2022, name: "EMYLIA ADILA ANAK EDWIN", class: "Harland", teacher: "Khazmirin", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2022, name: "EVELLINE ANAK MULIAM ATAN", class: "Harland", teacher: "Khazmirin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2022, name: "FREDY NELSON ANAK MEREDAN", class: "Harland", teacher: "Khazmirin", bestGrade: "D+", ngmp: 1.33 },
+    { year: 2022, name: "JASMINE ENTIRA ANAK LEONID EMMER", class: "Harland", teacher: "Khazmirin", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2022, name: "JULIEN MICHAELSON ANAK NARI", class: "Harland", teacher: "Khazmirin", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2022, name: "KENNEDY ANAK TUNGKUT", class: "Harland", teacher: "Khazmirin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2022, name: "MAXPRIYANA SARA ANAK ENTILI", class: "Harland", teacher: "Khazmirin", bestGrade: "C", ngmp: 2.00 },
+    { year: 2022, name: "MELLA FALISA ANAK LAWAI", class: "Harland", teacher: "Khazmirin", bestGrade: "C-", ngmp: 1.67 },
+    { year: 2022, name: "NUR ALISA SYAZLIANA ZAMANI", class: "Harland", teacher: "Khazmirin", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2022, name: "NUR FAQIHAH BINTI MAZLAN", class: "Harland", teacher: "Khazmirin", bestGrade: "B", ngmp: 3.00 },
+    { year: 2022, name: "NURUL UQASHA BINTI ABDULLAH", class: "Harland", teacher: "Khazmirin", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2022, name: "OLIVIA ANAK ROGER", class: "Harland", teacher: "Khazmirin", bestGrade: "A", ngmp: 4.00 },
+    { year: 2022, name: "SLYVIA TUMANG ANAK PHILIP", class: "Harland", teacher: "Khazmirin", bestGrade: "B", ngmp: 3.00 },
+    { year: 2022, name: "SUEZIEVIQA BINTI JEBAT", class: "Harland", teacher: "Khazmirin", bestGrade: "A", ngmp: 4.00 },
+    { year: 2022, name: "THRECIA SUDAN ANAK UTIK", class: "Harland", teacher: "Khazmirin", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2023, name: "ADRIANA SOFEA BINTI ABDUL MALIK", class: "Tolkien", teacher: "Khazmirin", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2023, name: "CATHERINE PETRUS", class: "Tolkien", teacher: "Khazmirin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2023, name: "CHRISTOPER LEO ANAK ANDREW", class: "Tolkien", teacher: "Khazmirin", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2023, name: "ESTER ANAK ALIH", class: "Tolkien", teacher: "Khazmirin", bestGrade: "A", ngmp: 4.00 },
+    { year: 2023, name: "FINNA BINTI ABDULLAH", class: "Tolkien", teacher: "Khazmirin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2023, name: "FLESCIA WINNIE ANAK ROMINIE", class: "Tolkien", teacher: "Khazmirin", bestGrade: "B", ngmp: 3.00 },
+    { year: 2023, name: "KACHA ANAK JEFF", class: "Tolkien", teacher: "Khazmirin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2023, name: "MICKELLIN MACLARASIA ANAK DAVID", class: "Tolkien", teacher: "Khazmirin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2023, name: "MIKE MIAROSE ANAK ΜΙΚΑΙ", class: "Tolkien", teacher: "Khazmirin", bestGrade: "C+", ngmp: 2.33 },
+    { year: 2023, name: "MOHAMAD DANIAL HAIKAL BIN SAING", class: "Tolkien", teacher: "Khazmirin", bestGrade: "B", ngmp: 3.00 },
+    { year: 2023, name: "MUHAMMAD AMIRUN HAKIM BIN ZAHIR", class: "Tolkien", teacher: "Khazmirin", bestGrade: "B", ngmp: 3.00 },
+    { year: 2023, name: "NUR EXFAREZZA BALQIS BINTI MOHAMAD ISWANDI", class: "Tolkien", teacher: "Khazmirin", bestGrade: "C+", ngmp: 2.33 },
+    { year: 2023, name: "NUREYZADALINA BINTI SIAMIN", class: "Tolkien", teacher: "Khazmirin", bestGrade: "C+", ngmp: 2.33 },
+    { year: 2023, name: "NURI ANISAH BINTI LAMAT", class: "Tolkien", teacher: "Khazmirin", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2023, name: "NURIN SYAMILAH BINTI ABDUL RAHMAN", class: "Tolkien", teacher: "Khazmirin", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2023, name: "NUR IQMA HANISHA BINTI ABDULLAH", class: "Tolkien", teacher: "Khazmirin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2023, name: "NUR SYAFIQA BINTI BORHAN", class: "Tolkien", teacher: "Khazmirin", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2023, name: "NUR WAHEEDA BINTI ABDULLAH RADZUAN", class: "Tolkien", teacher: "Khazmirin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2023, name: "QIARA JACQUELINE MAYANG", class: "Tolkien", teacher: "Khazmirin", bestGrade: "C-", ngmp: 1.67 },
+    { year: 2023, name: "RACHA ANAK JEFF", class: "Tolkien", teacher: "Khazmirin", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2023, name: "VICTORIA ANAK MINGGU", class: "Tolkien", teacher: "Khazmirin", bestGrade: "B", ngmp: 3.00 },
+    { year: 2023, name: "WENDY UMBAN ANAK NALONG", class: "Tolkien", teacher: "Khazmirin", bestGrade: "C+", ngmp: 2.33 },
+    { year: 2023, name: "ALICESIA URAI ANAK JULINE", class: "Tolkien", teacher: "Nasarudin", bestGrade: "A", ngmp: 4.00 },
+    { year: 2023, name: "AMELLIA ALLEN", class: "Tolkien", teacher: "Nasarudin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2023, name: "ARIEL SHARON ANAK DENNY BLANG", class: "Tolkien", teacher: "Nasarudin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2023, name: "ASHTON GRAN ANAK ANTOK", class: "Tolkien", teacher: "Nasarudin", bestGrade: "C", ngmp: 2.00 },
+    { year: 2023, name: "AVYRA SYENA ANAK SUBOH", class: "Tolkien", teacher: "Nasarudin", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2023, name: "BARUDDIN ANAK ADI", class: "Tolkien", teacher: "Nasarudin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2023, name: "DINA ANAK SURING", class: "Tolkien", teacher: "Nasarudin", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2023, name: "ESTERFENIA SAFURA ANAK LEE", class: "Tolkien", teacher: "Nasarudin", bestGrade: "B", ngmp: 3.00 },
+    { year: 2023, name: "ESTHER MIA RENTING ANAK NGADI", class: "Tolkien", teacher: "Nasarudin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2023, name: "EVELYNCHIA VANESSA BUNGA ANAK STEVEN", class: "Tolkien", teacher: "Nasarudin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2023, name: "HILLARY EMIN CHIEW", class: "Tolkien", teacher: "Nasarudin", bestGrade: "C+", ngmp: 2.33 },
+    { year: 2023, name: "JESSICA MAGDELIN ANAK NYANDI", class: "Tolkien", teacher: "Nasarudin", bestGrade: "A", ngmp: 4.00 },
+    { year: 2023, name: "KATLYN EMVERLLY ANAK MELINTANG", class: "Tolkien", teacher: "Nasarudin", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2023, name: "MOHAMAD EIZLAN BIN JAMIL", class: "Tolkien", teacher: "Nasarudin", bestGrade: "A", ngmp: 4.00 },
+    { year: 2023, name: "MOHD AIMAN NAJMI BIN MOHD KHAIRUL", class: "Tolkien", teacher: "Nasarudin", bestGrade: "C", ngmp: 2.00 },
+    { year: 2023, name: "MONICA RINA ANAK TILAU", class: "Tolkien", teacher: "Nasarudin", bestGrade: "B", ngmp: 3.00 },
+    { year: 2023, name: "MUHAMMAD AQMAL HAKIIMIE BIN ANDARA", class: "Tolkien", teacher: "Nasarudin", bestGrade: "C", ngmp: 2.00 },
+    { year: 2023, name: "NOR ATEQAH BINTI MUNIF", class: "Tolkien", teacher: "Nasarudin", bestGrade: "C", ngmp: 2.00 },
+    { year: 2023, name: "NURSYAZIANIE BINTI SAIT", class: "Tolkien", teacher: "Nasarudin", bestGrade: "A", ngmp: 4.00 },
+    { year: 2023, name: "PATRICIA NARA JOHN", class: "Tolkien", teacher: "Nasarudin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2023, name: "SITI NURSYAMIMI BINTI IRWANDY", class: "Tolkien", teacher: "Nasarudin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2023, name: "THERESSA CATHERINA ANEZ ANAK STEWARD", class: "Tolkien", teacher: "Nasarudin", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2023, name: "ALEYA NATASHA BINTI ABDULLAH", class: "Harland", teacher: "Jamaliah", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2023, name: "ALICESIA RITA ANAK GANE", class: "Harland", teacher: "Jamaliah", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2023, name: "ALICIA SIMAH ANAK MICHAEL", class: "Harland", teacher: "Jamaliah", bestGrade: "A", ngmp: 4.00 },
+    { year: 2023, name: "ANGELINE ANGELINA SUNTA ANAK DENIS", class: "Harland", teacher: "Jamaliah", bestGrade: "B", ngmp: 3.00 },
+    { year: 2023, name: "AZRUL RIZAL BIN SUNNI", class: "Harland", teacher: "Jamaliah", bestGrade: "A", ngmp: 4.00 },
+    { year: 2023, name: "DANISH ARIFFIN BIN YUSOP", class: "Harland", teacher: "Jamaliah", bestGrade: "A", ngmp: 4.00 },
+    { year: 2023, name: "FEDRICK CESTER OWEN ANAK FABIAN", class: "Harland", teacher: "Jamaliah", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2023, name: "FEOIRETA RINA RABAI ANAK JANA", class: "Harland", teacher: "Jamaliah", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2023, name: "FLORA ANAK AMBI", class: "Harland", teacher: "Jamaliah", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2023, name: "GRACE SEJA AK ANTHONY", class: "Harland", teacher: "Jamaliah", bestGrade: "A", ngmp: 4.00 },
+    { year: 2023, name: "HARISSON ANAK MICHAEL GARAI", class: "Harland", teacher: "Jamaliah", bestGrade: "A", ngmp: 4.00 },
+    { year: 2023, name: "INTAN SYAQIRAH BINTI RASLI", class: "Harland", teacher: "Jamaliah", bestGrade: "A", ngmp: 4.00 },
+    { year: 2023, name: "IVY AUDREYLIA BINTI PHILIP", class: "Harland", teacher: "Jamaliah", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2023, name: "JARLYN OWEN HENSON", class: "Harland", teacher: "Jamaliah", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2023, name: "JOESOFFYNA JELEANY ANAK RENANG", class: "Harland", teacher: "Jamaliah", bestGrade: "A", ngmp: 4.00 },
+    { year: 2023, name: "JOSHUA JUMAN JEFFERY", class: "Harland", teacher: "Jamaliah", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2023, name: "LYONA SARAH LAYAU ANAK MATHEW", class: "Harland", teacher: "Jamaliah", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2023, name: "MUHAMMAD ILHAM BIN IBRAHIM", class: "Harland", teacher: "Jamaliah", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2023, name: "NUR BIZANAITUL NISDA BINTI BASRI", class: "Harland", teacher: "Jamaliah", bestGrade: "A", ngmp: 4.00 },
+    { year: 2023, name: "NUR SHAHIDATUL FARHANA BINTI NANI", class: "Harland", teacher: "Jamaliah", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2023, name: "NURUL KHALISYAH BINTI HAJUSRAN", class: "Harland", teacher: "Jamaliah", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2023, name: "PATERCIA HELLENA SHIRA ANAK CHUNDANG", class: "Harland", teacher: "Jamaliah", bestGrade: "B", ngmp: 3.00 },
+    { year: 2023, name: "SHANE ONG CHUNG HEN", class: "Harland", teacher: "Jamaliah", bestGrade: "A", ngmp: 4.00 },
+    { year: 2023, name: "SITI AISYAH BINTI SAHAK", class: "Harland", teacher: "Jamaliah", bestGrade: "A", ngmp: 4.00 },
+    { year: 2023, name: "SYLVESTER LAGA ANAK SEBARANG", class: "Harland", teacher: "Jamaliah", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2023, name: "VALDERIN CLIPPY ANAK JOHN", class: "Harland", teacher: "Jamaliah", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2023, name: "VANCE ABEL ANAK JOSEPH", class: "Harland", teacher: "Jamaliah", bestGrade: "A", ngmp: 4.00 },
+    { year: 2023, name: "YUS CHENDANG ANAK SHAMSUDDIN", class: "Harland", teacher: "Jamaliah", bestGrade: "B", ngmp: 3.00 },
+    { year: 2024, name: "AIN FARHANA BINTI PAWI", class: "Tolkien", teacher: "Jamaliah", bestGrade: "C", ngmp: 2.00 },
+    { year: 2024, name: "ANGELLEA PAYA PUDANG", class: "Tolkien", teacher: "Jamaliah", bestGrade: "B", ngmp: 3.00 },
+    { year: 2024, name: "ARISSA AMIRA BINTI ABDULLAH", class: "Tolkien", teacher: "Jamaliah", bestGrade: "D+", ngmp: 1.33 },
+    { year: 2024, name: "ARMIE ARNIZAM LEE BIN MOHAMAD LEE", class: "Tolkien", teacher: "Jamaliah", bestGrade: "C+", ngmp: 2.33 },
+    { year: 2024, name: "DASSYNA JUDI ANAK FREDDY", class: "Tolkien", teacher: "Jamaliah", bestGrade: "C+", ngmp: 2.33 },
+    { year: 2024, name: "DENNIS ANAK KIBOT", class: "Tolkien", teacher: "Jamaliah", bestGrade: "D+", ngmp: 1.33 },
+    { year: 2024, name: "ELIVIA ANAK MAJA", class: "Tolkien", teacher: "Jamaliah", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2024, name: "ELLIA MATIUS IVONG", class: "Tolkien", teacher: "Jamaliah", bestGrade: "C+", ngmp: 2.33 },
+    { year: 2024, name: "EMELTON DAGAT ANAK RABAN", class: "Tolkien", teacher: "Jamaliah", bestGrade: "F", ngmp: 0.00 },
+    { year: 2024, name: "FEBBIE JOSHCA ANAK JELANDANG", class: "Tolkien", teacher: "Jamaliah", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2024, name: "IKHWAN HAMIZAN BIN ABU", class: "Tolkien", teacher: "Jamaliah", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2024, name: "JANNATI BINTI SAGUNA", class: "Tolkien", teacher: "Jamaliah", bestGrade: "D+", ngmp: 1.33 },
+    { year: 2024, name: "MUHD RAZIQ NAZHAN BIN RAJALI", class: "Tolkien", teacher: "Jamaliah", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2024, name: "NURATHIRAH SYAHIRAH BINTI ABDULLAH", class: "Tolkien", teacher: "Jamaliah", bestGrade: "C", ngmp: 2.00 },
+    { year: 2024, name: "NUR HIDAYAH BINTI DAHLAN", class: "Tolkien", teacher: "Jamaliah", bestGrade: "B", ngmp: 3.00 },
+    { year: 2024, name: "NUR SYAFERA ASYIKIN BINTI AJIS", class: "Tolkien", teacher: "Jamaliah", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2024, name: "ROSTA ANAK GIMAN", class: "Tolkien", teacher: "Jamaliah", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2024, name: "SUZANA ANAK ROREN MINGGU", class: "Tolkien", teacher: "Jamaliah", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2024, name: "VALERIE YONG", class: "Tolkien", teacher: "Jamaliah", bestGrade: "C", ngmp: 2.00 },
+    { year: 2024, name: "VIVIELINE MANNYIE ANAK DELI", class: "Tolkien", teacher: "Jamaliah", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2024, name: "VVIONNY ELYZ BINTI SAMUEL", class: "Tolkien", teacher: "Jamaliah", bestGrade: "C+", ngmp: 2.33 },
+    { year: 2024, name: "ENASCA ALVY CLAUDIA ANAK FRANCIS", class: "Tolkien", teacher: "Jamaliah", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2024, name: "ANDRIEAN MUYAN ANAK ALOK", class: "Rowling", teacher: "Khazmirin", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2024, name: "FIDIEYATUL BATRISYIA BINTI RAFI", class: "Rowling", teacher: "Khazmirin", bestGrade: "C+", ngmp: 2.33 },
+    { year: 2024, name: "FILICIA KAIE ANAK AUGUSTINE", class: "Rowling", teacher: "Khazmirin", bestGrade: "C", ngmp: 2.00 },
+    { year: 2024, name: "FLESIA MAWAR ANAK LINGGI", class: "Rowling", teacher: "Khazmirin", bestGrade: "C", ngmp: 2.00 },
+    { year: 2024, name: "HAZZLYNNIA SHUNA ANAK SOLOMON", class: "Rowling", teacher: "Khazmirin", bestGrade: "C+", ngmp: 2.33 },
+    { year: 2024, name: "IRDINA ADLIN HAIDIR BINTI ABDULLAH", class: "Rowling", teacher: "Khazmirin", bestGrade: "C+", ngmp: 2.33 },
+    { year: 2024, name: "JOSEPH MINGAN ANAK GEMA", class: "Rowling", teacher: "Khazmirin", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2024, name: "KHAIRUNNISA MAISARAH BINTI MOHAMAD KHAIRUL", class: "Rowling", teacher: "Khazmirin", bestGrade: "C+", ngmp: 2.33 },
+    { year: 2024, name: "KHATALINA LEMBA ANAK MAPANG", class: "Rowling", teacher: "Khazmirin", bestGrade: "B", ngmp: 3.00 },
+    { year: 2024, name: "LUCYANA PIRA ANAK BUYONG", class: "Rowling", teacher: "Khazmirin", bestGrade: "B", ngmp: 3.00 },
+    { year: 2024, name: "MOHAMAD IQMAL BIN HANAFIAH", class: "Rowling", teacher: "Khazmirin", bestGrade: "B", ngmp: 3.00 },
+    { year: 2024, name: "MUHAMAD AIMY MIRUL BIN AMIN", class: "Rowling", teacher: "Khazmirin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2024, name: "NOR AZRIENA BINTI BOLHAN", class: "Rowling", teacher: "Khazmirin", bestGrade: "B", ngmp: 3.00 },
+    { year: 2024, name: "NORHASIMA BINTI LANTA", class: "Rowling", teacher: "Khazmirin", bestGrade: "B", ngmp: 3.00 },
+    { year: 2024, name: "NUR AFZA AIN BINTI ARNI", class: "Rowling", teacher: "Khazmirin", bestGrade: "A-", ngmp: 3.67 },
+    { year: 2024, name: "NUR EMILY BINTI ABDULLAH", class: "Rowling", teacher: "Khazmirin", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2024, name: "NUR FARAHDANIA BINTI HAIRUDIN", class: "Rowling", teacher: "Khazmirin", bestGrade: "B+", ngmp: 3.33 },
+    { year: 2024, name: "TRACEY OLIVIA HARRY", class: "Rowling", teacher: "Khazmirin", bestGrade: "B", ngmp: 3.00 },
+    { year: 2024, name: "YUSRY RICKY ANAK YOHANES BAWIN", class: "Rowling", teacher: "Khazmirin", bestGrade: "D+", ngmp: 1.33 },
+    { year: 2024, name: "KAVITA AILEM ANAK MELIA", class: "Rowling", teacher: "Khazmirin", bestGrade: "B", ngmp: 3.00 },
+    { year: 2024, name: "AMISHA BANUN ANAK RICHMOND GUMBANG", class: "Harland", teacher: "Nasarudin", bestGrade: "D+", ngmp: 1.33 },
+    { year: 2024, name: "ANDREW JILAN ANAK MADAU", class: "Harland", teacher: "Nasarudin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2024, name: "ANDY RAFIQ BIN ABDUL RASYID", class: "Harland", teacher: "Nasarudin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2024, name: "ARIEFF QUZAIMEL BIN PAHARI", class: "Harland", teacher: "Nasarudin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2024, name: "BEATRICE JUPIK ANAK SINAU", class: "Harland", teacher: "Nasarudin", bestGrade: "A", ngmp: 4.00 },
+    { year: 2024, name: "BRITNEY FIONA ANAK SUJI", class: "Harland", teacher: "Nasarudin", bestGrade: "C+", ngmp: 2.33 },
+    { year: 2024, name: "CAMELLIA PIRA ANAK JOHNSON", class: "Harland", teacher: "Nasarudin", bestGrade: "B", ngmp: 3.00 },
+    { year: 2024, name: "CHAI SIEW LEE", class: "Harland", teacher: "Nasarudin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2024, name: "DANNIEYLIA BINTI HILA", class: "Harland", teacher: "Nasarudin", bestGrade: "D+", ngmp: 1.33 },
+    { year: 2024, name: "DAYANG NAJMA IZZATI BINTI SABAK", class: "Harland", teacher: "Nasarudin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2024, name: "FATIN NOOR NATASYA BINTI BOLASAN", class: "Harland", teacher: "Nasarudin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2024, name: "HANIS ATIERA BINTI AHMAD", class: "Harland", teacher: "Nasarudin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2024, name: "JULIUS LIMA ANAK GERANG", class: "Harland", teacher: "Nasarudin", bestGrade: "C+", ngmp: 2.33 },
+    { year: 2024, name: "KONG CHAK YUNG", class: "Harland", teacher: "Nasarudin", bestGrade: "D+", ngmp: 1.33 },
+    { year: 2024, name: "LOREND ANAK MINGGU", class: "Harland", teacher: "Nasarudin", bestGrade: "A", ngmp: 4.00 },
+    { year: 2024, name: "MARY MARCHIELLA ANAK TUMAS", class: "Harland", teacher: "Nasarudin", bestGrade: "C", ngmp: 2.00 },
+    { year: 2024, name: "NURASHIKIN BINTI JALI", class: "Harland", teacher: "Nasarudin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2024, name: "NURUL MELIZAH PUTRI BINTI ABD RASHID", class: "Harland", teacher: "Nasarudin", bestGrade: "B-", ngmp: 2.67 },
+    { year: 2024, name: "NUR SHAZWANI AKMA BINTI ZAIDIL", class: "Harland", teacher: "Nasarudin", bestGrade: "D+", ngmp: 1.33 },
+    { year: 2024, name: "NUR SYAFIKA BINTI HASRUL", class: "Harland", teacher: "Nasarudin", bestGrade: "B", ngmp: 3.00 },
+    { year: 2024, name: "REONEIL RYAN ANAK RAYMOND", class: "Harland", teacher: "Nasarudin", bestGrade: "C+", ngmp: 2.33 }
+];
+
+// FUNGSI-FUNGSI UTAMA
+document.addEventListener('DOMContentLoaded', function() {
+    let trendChart, classGpmpChart, gradeDistChart;
+    let currentFilteredData = studentData;
+    let sortColumn = null;
+    let sortDirection = 'asc';
+
+    const elements = {
+        navLinks: document.querySelectorAll('.nav-link'),
+        modules: document.querySelectorAll('.module'),
+        moduleTitle: document.getElementById('module-title'),
+        yearFilter: document.getElementById('yearFilter'),
+        searchInput: document.getElementById('searchInput'),
+        exportBtn: document.getElementById('exportBtn'),
+        kpiCemerlang: document.getElementById('kpi-cemerlang'),
+        tableBody: document.querySelector("#studentTable tbody"),
+        tableHeaders: document.querySelectorAll("#studentTable thead th"),
+        menuToggle: document.getElementById('menuToggle')
+    };
+
+    const calculateGpmp = data => data.length ? (data.reduce((sum, s) => sum + s.ngmp, 0) / data.length).toFixed(2) : 0;
+    
+    const countGrades = data => {
+        const counts = { 'A': 0, 'B': 0, 'C': 0, 'D': 0, 'F': 0 };
+        data.forEach(s => {
+            const mainGrade = s.bestGrade.charAt(0);
+            if (counts.hasOwnProperty(mainGrade)) counts[mainGrade]++;
+        });
+        return counts;
+    };
+
+    const getClassGpmpData = data => {
+        const classes = data.reduce((acc, s) => {
+            const key = `${s.class} (${s.teacher})`;
+            if (!acc[key]) acc[key] = [];
+            acc[key].push(s);
+            return acc;
+        }, {});
+        return Object.entries(classes).map(([className, students]) => ({ className, gpmp: calculateGpmp(students) })).sort((a, b) => b.gpmp - a.gpmp);
+    };
+
+    // FUNGSI-FUNGSI GRAF
+    const renderTrendChart = () => {
+        const ctx = document.getElementById('trendChart').getContext('2d');
+        if (trendChart) trendChart.destroy();
+        trendChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['2021', '2022', '2023', '2024'],
+                datasets: [{
+                    label: 'GPMP Sebenar', data: [2.90, 3.01, 3.17, 2.53],
+                    borderColor: 'var(--accent-color)', backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                    fill: true, tension: 0.1
+                }, {
+                    label: 'Purata 4 Tahun', data: [2.90, 2.90, 2.90, 2.90],
+                    borderColor: '#e74c3c', borderDash: [5, 5], fill: false
+                }]
+            },
+            options: { responsive: true, plugins: { title: { display: true, text: 'Trend Prestasi GPMP Keseluruhan (2021-2024)', font: { size: 16 } }, legend: { position: 'bottom' } }, scales: { y: { suggestedMin: 2.4 } } }
+        });
+    };
+
+    const renderClassCharts = (year) => {
+        const data = studentData.filter(s => s.year == year);
+        const classData = getClassGpmpData(data);
+        const gradeData = countGrades(data);
+
+        const gpmpCtx = document.getElementById('classGpmpChart').getContext('2d');
+        if (classGpmpChart) classGpmpChart.destroy();
+        classGpmpChart = new Chart(gpmpCtx, {
+            type: 'bar',
+            data: {
+                labels: classData.map(c => c.className),
+                datasets: [{ label: 'GPMP Kelas', data: classData.map(c => c.gpmp), backgroundColor: ['#3498db', '#2ecc71', '#f1c40f', '#e74c3c', '#9b59b6', '#1abc9c'], borderRadius: 5 }]
+            },
+            options: { indexAxis: 'y', responsive: true, plugins: { title: { display: true, text: `Perbandingan GPMP Kelas (${year})`, font: { size: 16 } }, legend: { display: false } }, scales: { x: { suggestedMin: 2.0 } } }
+        });
+        
+        const gradeCtx = document.getElementById('gradeDistChart').getContext('2d');
+        if (gradeDistChart) gradeDistChart.destroy();
+        gradeDistChart = new Chart(gradeCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Gred A', 'Gred B', 'Gred C', 'Gred D', 'Gred F'],
+                datasets: [{ data: Object.values(gradeData), backgroundColor: ['#2ecc71', '#3498db', '#f1c40f', '#e67e22', '#e74c3c'] }]
+            },
+            options: { responsive: true, plugins: { title: { display: true, text: `Taburan Gred (${year})`, font: { size: 16 } }, legend: { position: 'bottom' } } }
+        });
+    };
+
+    // FUNGSI-FUNGSI JADUAL
+    const renderTable = () => {
+        const searchTerm = elements.searchInput.value.toLowerCase();
+        let filteredData = studentData.filter(s => s.name.toLowerCase().includes(searchTerm));
+        
+        if (sortColumn) {
+            filteredData.sort((a, b) => {
+                if (a[sortColumn] < b[sortColumn]) return sortDirection === 'asc' ? -1 : 1;
+                if (a[sortColumn] > b[sortColumn]) return sortDirection === 'asc' ? 1 : -1;
+                return 0;
+            });
+        }
+        
+        elements.tableBody.innerHTML = filteredData.map(s => `
+            <tr>
+                <td>${s.year}</td>
+                <td>${s.name}</td>
+                <td>${s.class}</td>
+                <td>${s.teacher}</td>
+                <td>${s.bestGrade}</td>
+                <td>${s.ngmp.toFixed(2)}</td>
+            </tr>
+        `).join('');
+    };
+    
+    const exportToCsv = () => {
+        const headers = ["Tahun", "Nama Pelajar", "Kelas", "Guru", "Gred Terbaik", "NGMP"];
+        const rows = studentData.filter(s => s.name.toLowerCase().includes(elements.searchInput.value.toLowerCase()));
+        let csvContent = "data:text/csv;charset=utf-8," + headers.join(",") + "\n" 
+            + rows.map(s => [s.year, `"${s.name}"`, s.class, s.teacher, s.bestGrade, s.ngmp.toFixed(2)].join(",")).join("\n");
+        const link = document.createElement("a");
+        link.setAttribute("href", encodeURI(csvContent));
+        link.setAttribute("download", "laporan_prestasi.csv");
+        link.click();
+    };
+
+    // EVENT LISTENERS
+    elements.navLinks.forEach(link => {
+        link.addEventListener('click', e => {
+            e.preventDefault();
+            const targetModule = link.dataset.module;
+            elements.navLinks.forEach(l => l.classList.remove('active'));
+            link.classList.add('active');
+            elements.modules.forEach(m => m.classList.remove('active'));
+            document.getElementById(targetModule).classList.add('active');
+            elements.moduleTitle.textContent = link.textContent;
+        });
+    });
+
+    elements.yearFilter.addEventListener('change', () => renderClassCharts(elements.yearFilter.value));
+    elements.searchInput.addEventListener('input', renderTable);
+    elements.exportBtn.addEventListener('click', exportToCsv);
+    elements.menuToggle.addEventListener('click', () => document.body.classList.toggle('sidebar-open'));
+    
+    elements.tableHeaders.forEach(header => {
+        header.addEventListener('click', () => {
+            const column = header.dataset.sort;
+            if (sortColumn === column) {
+                sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                sortColumn = column;
+                sortDirection = 'asc';
+            }
+            renderTable();
+        });
+    });
+
+    // INISIASI
+    const initializeDashboard = () => {
+        elements.kpiCemerlang.textContent = studentData.filter(s => s.bestGrade.includes('A')).length;
+        renderTrendChart();
+        renderClassCharts(elements.yearFilter.value);
+        renderTable();
+    };
+    
+    initializeDashboard();
+});
+</script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
